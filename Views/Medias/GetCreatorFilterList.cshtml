@@ -1,0 +1,19 @@
+﻿@{
+    int selectedUserId = Session["SelectedUserFilter"] != null ? (int)Session["SelectedUserFilter"] : 0;
+    //On trouve les IDs 
+    var ownerIds = DAL.DB.Medias.ToList().Select(m => m.OwnerId).Distinct().ToList();
+    // On va chercher le nom 
+    var creators = DAL.DB.Users.ToList().Where(u => ownerIds.Contains(u.Id)).OrderBy(u => u.Name).ToList();
+}
+
+<select class="form-control" onchange="window.location.href = '/Medias/SetUserFilter/' + this.value;" style="border-radius: 5px; padding: 5px; border: 1px solid #ccc;">
+
+    <option value="0" @(selectedUserId == 0 ? "selected" : "")>Tous les usagers</option>
+
+    @foreach (var creator in creators)
+    {
+        <option value="@creator.Id" @(selectedUserId == creator.Id ? "selected" : "")>@creator.Name</option>
+    }
+
+</select>
+
